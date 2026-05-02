@@ -1,0 +1,295 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} | {{ app_name }}{% endblock %}
+{% block body_class %}app-body dashboard-body{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+{% endblock %}
+
+{% block page %}
+<div class="workspace-shell">
+    <header class="workspace-hero">
+        <div>
+            <p class="dashboard-section__eyebrow">{{ page_eyebrow }}</p>
+            <h1>{{ page_title }}</h1>
+            <p>{{ page_description }}</p>
+        </div>
+        <div class="workspace-hero__actions">
+            <a class="ghost-button" href="{{ url_for(dashboard_route) }}">Back to Dashboard</a>
+            <a class="glow-button glow-button--link" href="{{ url_for('reports_page') }}"><span>Open Reports</span></a>
+        </div>
+    </header>
+
+    <section class="workspace-panel">
+        <div class="module-shell">
+            <div class="module-shell__header">
+                <div>
+                    <p class="dashboard-section__eyebrow">{{ page_eyebrow }}</p>
+                    <h2>{{ page_title }}</h2>
+                    <p>Click the action button to run the scan on this dedicated page instead of scrolling back through the dashboard.</p>
+                </div>
+            </div>
+
+            <div class="module-shell__controls">
+                <input type="text" id="moduleTarget" placeholder="{{ input_placeholder }}">
+                <button class="glow-button" type="button" onclick="performModuleScan()"><span>{{ action_label }}</span></button>
+            </div>
+
+            <div class="workspace-result">
+                <div class="workspace-result__head">
+                    <h3>{{ result_title }}</h3>
+                    <a class="dashboard-link" href="{{ url_for('result_page') }}">Open Result Summary</a>
+                </div>
+                <div id="moduleResult" class="module-result">
+                    <p class="module-placeholder">Run the scan to load results here.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<div class="loading-overlay" id="loadingOverlay" aria-hidden="true">
+    <div class="loading-core">
+        <div class="loading-ring"></div>
+        <strong>Running scan</strong>
+        <p>Fetching the latest scan response from your Flask endpoints.</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, function(char) {
+        const map = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        };
+        return map[char];
+    });
+}
+
+function renderList(items, emptyText) {
+    if (!items || items.length === 0) {
+        return `<p class="module-empty">${escapeHtml(emptyText)}</p>`;
+    }
+    return `<ul class="result-list">${items.map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`;
+}
+
+function severityTone(severity) {
+    const tones = {
+        High: "finding-card finding-card--high",
+        Medium: "finding-card finding-card--medium",
+        Low: "finding-card finding-card--low"
+    };
+    return tones[severity] || "finding-card";
+}
+
+function showLoading() {
+    const overlay = document.getElementById("loadingOverlay");
+    overlay.classList.add("is-visible");
+    overlay.setAttribute("aria-hidden", "false");
+}
+
+function hideLoading() {
+    const overlay = document.getElementById("loadingOverlay");
+    overlay.classList.remove("is-visible");
+    overlay.setAttribute("aria-hidden", "true");
+}
+
+function renderStructuredFindingBlocks(data, extraTop) {
+    return `
+        <div class="detail-card detail-card--wide">${extraTop}</div>
+        <div class="detail-card">
+            <strong>Priority Actions</strong>
+            ${renderList(data.next_actions, "No next actions generated.")}
+        </div>
+        <div class="finding-stack">
+            ${data.findings.map(item => `
+                <div class="${severityTone(item.severity)}">
+                    <strong>${escapeHtml(item.id)} - ${escapeHtml(item.title)}</strong>
+                    <p><span>Category:</span> ${escapeHtml(item.category)}</p>
+                    <p><span>Severity:</span> ${escapeHtml(item.severity)}</p>
+                    <p><span>Evidence:</span> ${escapeHtml(item.evidence)}</p>
+                    <p><span>Impact:</span> ${escapeHtml(item.impact)}</p>
+                    <p><span>Recommendation:</span> ${escapeHtml(item.recommendation)}</p>
+                </div>
+            `).join("")}
+        </div>
+    `;
+}
+
+function renderDomainResult(data) {
+    const subdomains = data.subdomains.length
+        ? data.subdomains.map(item => `${item.host} -> ${item.ip}${item.matches_primary ? " (matches primary IP)" : ""}`)
+        : [];
+    const certificateStatus = data.certificate && data.certificate.available
+        ? `
+            <div class="detail-card">
+                <strong>Certificate</strong>
+                <p><span>Subject:</span> ${escapeHtml(data.certificate.subject)}</p>
+                <p><span>Issuer:</span> ${escapeHtml(data.certificate.issuer)}</p>
+                <p><span>Valid From:</span> ${escapeHtml(data.certificate.valid_from)}</p>
+                <p><span>Valid To:</span> ${escapeHtml(data.certificate.valid_to)}</p>
+                <p><span>Serial:</span> ${escapeHtml(data.certificate.serial_number)}</p>
+                <p><span>Health:</span> ${escapeHtml(data.certificate_health.status)}</p>
+            </div>
+        `
+        : `<div class="detail-card"><strong>Certificate</strong><p>HTTPS certificate could not be fetched from port 443.</p></div>`;
+
+    return `
+        <div class="result-grid">
+            <div class="detail-card">
+                <strong>Target</strong>
+                <p><span>Domain:</span> ${escapeHtml(data.domain)}</p>
+                <p><span>IP:</span> ${escapeHtml(data.ip)}</p>
+                <p><span>Risk:</span> ${escapeHtml(data.risk)}</p>
+                <p><span>Surface:</span> ${escapeHtml(data.dns_profile.external_surface)}</p>
+            </div>
+            <div class="detail-card">
+                <strong>Observations</strong>
+                ${renderList(data.observations, "No observations generated.")}
+            </div>
+            <div class="detail-card">
+                <strong>Recommendations</strong>
+                ${renderList(data.recommendations, "No recommendations generated.")}
+            </div>
+            <div class="detail-card">
+                <strong>Subdomains</strong>
+                ${renderList(subdomains, "No common subdomains resolved.")}
+            </div>
+            ${certificateStatus}
+            <div class="detail-card">
+                <strong>Checks</strong>
+                ${renderList(data.scan_steps, "No checks recorded.")}
+            </div>
+        </div>
+    `;
+}
+
+function renderIpResult(data) {
+    return `
+        <div class="result-grid">
+            <div class="detail-card">
+                <strong>Network Identity</strong>
+                <p><span>Target:</span> ${escapeHtml(data.target)}</p>
+                <p><span>IP:</span> ${escapeHtml(data.ip)}</p>
+                <p><span>Hostname:</span> ${escapeHtml(data.hostname)}</p>
+                <p><span>Risk:</span> ${escapeHtml(data.risk)}</p>
+            </div>
+            <div class="detail-card">
+                <strong>Profile</strong>
+                <p><span>Type:</span> ${escapeHtml(data.network_profile.version)}</p>
+                <p><span>Scope:</span> ${escapeHtml(data.network_profile.scope)}</p>
+                ${renderList(data.aliases, "No aliases found.")}
+            </div>
+            <div class="detail-card">
+                <strong>Observations</strong>
+                ${renderList(data.observations, "No observations generated.")}
+            </div>
+            <div class="detail-card">
+                <strong>Recommendations</strong>
+                ${renderList(data.recommendations, "No recommendations generated.")}
+            </div>
+        </div>
+    `;
+}
+
+function renderVulnerabilityResult(data) {
+    return renderStructuredFindingBlocks(
+        data,
+        `
+            <strong>Vulnerability Summary</strong>
+            <p><span>Target:</span> ${escapeHtml(data.target)}</p>
+            <p><span>Resolved IP:</span> ${escapeHtml(data.ip)}</p>
+            <p><span>Risk Level:</span> ${escapeHtml(data.risk)}</p>
+            <p><span>Open Ports:</span> ${escapeHtml(data.open_port_count)}</p>
+            <p>${escapeHtml(data.summary)}</p>
+        `
+    );
+}
+
+function renderAuthenticationResult(data) {
+    return renderStructuredFindingBlocks(
+        data,
+        `
+            <strong>Authentication Summary</strong>
+            <p><span>Target:</span> ${escapeHtml(data.target)}</p>
+            <p><span>Resolved IP:</span> ${escapeHtml(data.ip)}</p>
+            <p><span>Risk Level:</span> ${escapeHtml(data.risk)}</p>
+            <p><span>Signals:</span> SSH ${data.auth_signals.ssh_exposed ? "Yes" : "No"}, FTP ${data.auth_signals.ftp_exposed ? "Yes" : "No"}, HTTPS ${data.auth_signals.https_available ? "Yes" : "No"}, DB ${data.auth_signals.database_exposed ? "Yes" : "No"}</p>
+            <p>${escapeHtml(data.summary)}</p>
+        `
+    );
+}
+
+function renderAlertResult(data) {
+    return renderStructuredFindingBlocks(
+        data,
+        `
+            <strong>Alert Summary</strong>
+            <p><span>Target:</span> ${escapeHtml(data.target)}</p>
+            <p><span>Resolved IP:</span> ${escapeHtml(data.ip)}</p>
+            <p><span>Risk Level:</span> ${escapeHtml(data.risk)}</p>
+            <p><span>Coverage Score:</span> ${escapeHtml(data.coverage_score)} / 100</p>
+            <p><span>Signals:</span> Subdomains ${escapeHtml(data.observability_signals.subdomains_seen)}, Open Services ${escapeHtml(data.observability_signals.open_services_seen)}, Sensitive Ports ${escapeHtml((data.observability_signals.sensitive_services_seen || []).join(", ") || "None")}</p>
+            <p>${escapeHtml(data.summary)}</p>
+        `
+    );
+}
+
+function selectRenderer() {
+    const scanUrl = "{{ scan_url }}";
+
+    if (scanUrl === "/scan/domain") {
+        return renderDomainResult;
+    }
+    if (scanUrl === "/scan/ip") {
+        return renderIpResult;
+    }
+    if (scanUrl === "/scan/vulnerability") {
+        return renderVulnerabilityResult;
+    }
+    if (scanUrl === "/scan/authentication") {
+        return renderAuthenticationResult;
+    }
+    return renderAlertResult;
+}
+
+async function performModuleScan() {
+    const target = document.getElementById("moduleTarget").value.trim();
+    const resultBox = document.getElementById("moduleResult");
+
+    if (!target) {
+        resultBox.innerHTML = `<p class="module-empty module-empty--error">Please enter a target.</p>`;
+        return;
+    }
+
+    resultBox.innerHTML = `<p class="module-placeholder">Running scan...</p>`;
+    showLoading();
+
+    try {
+        const response = await fetch("{{ scan_url }}", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ target })
+        });
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Scan failed");
+        }
+
+        resultBox.innerHTML = selectRenderer()(data);
+    } catch (error) {
+        resultBox.innerHTML = `<p class="module-empty module-empty--error">${escapeHtml(error.message)}</p>`;
+    } finally {
+        hideLoading();
+    }
+}
+</script>
+{% endblock %}
+

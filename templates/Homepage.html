@@ -1,0 +1,365 @@
+{% extends "base.html" %}
+
+{% block title %}Home | Surface Discovery Tool{% endblock %}
+{% block body_class %}landing-body{% endblock %}
+
+{% block page %}
+<style>
+    /* Animated Background for Homepage */
+.landing-body {
+    position: relative;
+    background: #050816;
+    overflow-x: hidden;
+}
+
+/* Glow Gradient Layer */
+.landing-body::before {
+    content: "";
+    position: fixed;
+    width: 200%;
+    height: 200%;
+    top: -50%;
+    left: -50%;
+    background: radial-gradient(circle at 30% 40%, rgba(0, 240, 255, 0.15), transparent 40%),
+                radial-gradient(circle at 70% 60%, rgba(0, 119, 255, 0.15), transparent 40%);
+    animation: moveGlow 12s linear infinite;
+    z-index: -2;
+}
+
+/* Moving Grid */
+.landing-body::after {
+    content: "";
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background-image:
+        linear-gradient(rgba(0,255,255,0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,255,0.06) 1px, transparent 1px);
+    background-size: 50px 50px;
+    animation: gridMove 20s linear infinite;
+    z-index: -1;
+}
+
+/* Glow movement */
+@keyframes moveGlow {
+    0% { transform: translate(0, 0); }
+    50% { transform: translate(100px, 50px); }
+    100% { transform: translate(0, 0); }
+}
+
+/* Grid movement */
+@keyframes gridMove {
+    0% { transform: translate(0, 0); }
+    100% { transform: translate(-50px, -50px); }
+}
+    .store-category,
+.featured-product,
+.store-service-strip article {
+    transition: box-shadow 0.35s ease, border-color 0.35s ease, background 0.35s ease;
+    animation: softCardGlow 3.4s ease-in-out infinite;
+    box-shadow: 0 0 18px rgba(0, 240, 255, 0.08);
+}
+
+@keyframes softCardGlow {
+    0% {
+        box-shadow: 0 0 14px rgba(0, 240, 255, 0.08);
+    }
+    50% {
+        box-shadow: 0 0 26px rgba(0, 240, 255, 0.18);
+    }
+    100% {
+        box-shadow: 0 0 14px rgba(0, 240, 255, 0.08);
+    }
+}
+
+.store-category:hover,
+.featured-product:hover,
+.store-service-strip article:hover {
+    transform: none;
+    box-shadow: 0 0 26px rgba(0, 240, 255, 0.18);
+}
+
+.homepage-footer{
+    width:min(1240px, calc(100% - 32px));
+    margin:0 auto;
+    padding:28px 0 40px;
+    border-top:1px solid rgba(159, 177, 198, 0.14);
+    text-align:center;
+    color:rgba(243,247,251,0.7);
+    font-size:0.92rem;
+}
+
+.brand-shell{
+    display:inline-flex;
+    align-items:center;
+    gap:14px;
+}
+
+.brand-logo{
+    position:relative;
+    width:42px;
+    height:42px;
+    border-radius:14px;
+    background:linear-gradient(145deg, rgba(0,240,255,0.22), rgba(0,119,255,0.14));
+    border:1px solid rgba(143,214,255,0.28);
+    box-shadow:
+        0 0 16px rgba(0,240,255,0.16),
+        inset 0 0 14px rgba(255,255,255,0.06);
+    overflow:hidden;
+}
+
+.brand-logo::before,
+.brand-logo::after{
+    content:"";
+    position:absolute;
+    border-radius:999px;
+}
+
+.brand-logo::before{
+    inset:8px 22px 8px 8px;
+    background:linear-gradient(180deg, #8ff6ff, #1fb5ff);
+    box-shadow:0 0 14px rgba(31,181,255,0.45);
+}
+
+.brand-logo::after{
+    inset:8px 8px 8px 22px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.9), rgba(143,214,255,0.28));
+    opacity:0.9;
+}
+
+.store-nav .brand strong{
+    color:#f5fbff;
+    text-shadow:
+        0 0 8px rgba(0, 240, 255, 0.35),
+        0 0 18px rgba(0, 240, 255, 0.28),
+        0 0 34px rgba(0, 119, 255, 0.18);
+    animation: brandGlowPulse 3s ease-in-out infinite;
+}
+
+@keyframes brandGlowPulse{
+    0%{
+        text-shadow:
+            0 0 8px rgba(0, 240, 255, 0.35),
+            0 0 18px rgba(0, 240, 255, 0.28),
+            0 0 34px rgba(0, 119, 255, 0.18);
+    }
+    50%{
+        text-shadow:
+            0 0 12px rgba(0, 240, 255, 0.55),
+            0 0 24px rgba(0, 240, 255, 0.4),
+            0 0 42px rgba(0, 119, 255, 0.26);
+    }
+    100%{
+        text-shadow:
+            0 0 8px rgba(0, 240, 255, 0.35),
+            0 0 18px rgba(0, 240, 255, 0.28),
+            0 0 34px rgba(0, 119, 255, 0.18);
+    }
+}
+</style>
+<header class="store-nav">
+    <a class="brand brand--light" href="{{ url_for('home') }}">
+        <span class="brand-shell">
+            <span class="brand-logo" aria-hidden="true"></span>
+            <span>
+            <strong>Surface Discovery Tool</strong>
+            <small>Curated exposure intelligence</small>
+            </span>
+        </span>
+    </a>
+    <nav class="store-nav-actions" aria-label="Primary">
+        <a href="{{ url_for('home') }}">Home</a>
+        <a href="{{ url_for('about_page') }}">About</a>
+        <a href="{{ url_for('contact_page') }}">Contact Us</a>
+        <a href="{{ url_for('login') }}">Login</a>
+        <a class="button-link button-link--solid" href="{{ url_for('signup') }}">Create account</a>
+    </nav>
+</header>
+
+<main class="storefront-main">
+    <section class="store-hero">
+        <div class="store-hero__inner">
+            <div class="store-hero__copy">
+                <p class="eyebrow">Curated Exposure Intelligence</p>
+                <h1>Browse your external attack surface like a premium storefront.</h1>
+                <p class="hero-text">
+                    The homepage now leads like a product page instead of a copied synopsis:
+                    cleaner copy, stronger hierarchy, and one clear path into the platform.
+                </p>
+                <div class="hero-actions">
+                    <a class="button-link button-link--solid" href="{{ url_for('start_free_workspace') }}">Start free workspace</a>
+                    <a class="button-link" href="{{ url_for('login') }}">Login</a>
+                </div>
+                <div class="store-hero__benefits" aria-label="Highlights">
+                    <a class="button-link" href="{{ url_for('asset_discovery_page') }}">Live asset discovery</a>
+                    <a class="button-link" href="{{ url_for('port_scan_page') }}">Service visibility</a>
+                    <a class="button-link" href="{{ url_for('vulnerabilities_page') }}">Risk-first triage</a>
+                    <a class="button-link" href="{{ url_for('reports_page') }}">Ready-made reports</a>
+                </div>
+            </div>
+
+            <div class="store-hero__visual" aria-hidden="true">
+                <div class="store-stage">
+                    <span class="store-stage__kicker">Featured collection</span>
+                    <strong class="store-stage__title">Surface Control</strong>
+                    <p class="store-stage__line">
+                        One polished shelf for the pieces that matter most: inventory, exposure checks,
+                        prioritization, and reporting.
+                    </p>
+                    <div class="store-stage__shelves">
+                        <div class="store-stage__shelf">
+                            <span>Discovery rack</span>
+                            <strong>Domains, DNS, subdomains, and IP mapping</strong>
+                        </div>
+                        <div class="store-stage__shelf">
+                            <span>Inspection aisle</span>
+                            <strong>Open ports, live services, and exposed technologies</strong>
+                        </div>
+                        <div class="store-stage__shelf">
+                            <span>Checkout view</span>
+                            <strong>Risk scoring and export-ready reporting in one finish</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="store-service-strip" aria-label="Storefront benefits">
+        <article>
+            <span>Fast onboarding</span>
+            <p>Enter a target and move into visibility fast without the clutter of a document-style front page.</p>
+        </article>
+        <article>
+            <span>Curated workflow</span>
+            <p>Each section behaves like a collection, so the homepage feels merchandised instead of copied.</p>
+        </article>
+        <article>
+            <span>Clear priorities</span>
+            <p>Exposure, services, and risk stay forward so visitors understand value at a glance.</p>
+        </article>
+        <article>
+            <span>Simple conversion</span>
+            <p>The important actions stay focused on signup and login rather than sending users through many links.</p>
+        </article>
+    </section>
+
+    <section class="content-section storefront-section">
+        <div class="section-heading section-heading--wide">
+            <p class="eyebrow">Shop by mission</p>
+            <h2>Collections shaped around how security teams browse, compare, and act.</h2>
+        </div>
+        <div class="store-category-grid">
+            <article class="store-category store-category--hero">
+                <span>Signature collection</span>
+                <h3>Attack surface coverage that feels organized at first glance.</h3>
+                <p>Bring domains, subdomains, infrastructure, and service exposure into one place that reads like a premium catalog.</p>
+                <strong>Built for quick scanning and a stronger first impression.</strong>
+            </article>
+            <article class="store-category store-category--warm">
+                <span>Best seller</span>
+                <h3>Exposure checks</h3>
+                <p>Highlight what is reachable right now and what deserves attention next.</p>
+            </article>
+            <article class="store-category">
+                <span>Editor&apos;s pick</span>
+                <h3>Risk triage</h3>
+                <p>Turn technical findings into a shortlist the team can work from quickly.</p>
+            </article>
+            <article class="store-category">
+                <span>New arrival</span>
+                <h3>Executive reporting</h3>
+                <p>Package outcomes into cleaner summaries for reviews, updates, and follow-through.</p>
+            </article>
+            <article class="store-category store-category--outline">
+                <span>Always stocked</span>
+                <h3>Operational flow</h3>
+                <p>Move from discovery to review to reporting in a rhythm that feels product-led and intentional.</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="content-section storefront-section storefront-section--accent">
+        <div class="section-heading section-heading--wide">
+            <p class="eyebrow">Featured picks</p>
+            <h2>The core modules are framed like best-selling products instead of front-page directory links.</h2>
+        </div>
+        <div class="featured-products">
+            <article class="featured-product">
+                <span class="featured-product__index">01 / Discovery</span>
+                <h3>Asset collection</h3>
+                <p>Build the live inventory first so the rest of the experience always has something real to work with.</p>
+                <ul class="featured-product__list">
+                    <li>Domain and subdomain coverage</li>
+                    <li>DNS and IP context</li>
+                    <li>Cleaner starting point for every scan</li>
+                </ul>
+            </article>
+            <article class="featured-product">
+                <span class="featured-product__index">02 / Inspection</span>
+                <h3>Service review</h3>
+                <p>Pull forward open ports, running services, and technology clues with a sharper storefront feel.</p>
+                <ul class="featured-product__list">
+                    <li>Open-port visibility</li>
+                    <li>Service and protocol checks</li>
+                    <li>Tech stack signals for faster triage</li>
+                </ul>
+            </article>
+            <article class="featured-product">
+                <span class="featured-product__index">03 / Finish</span>
+                <h3>Risk and reporting</h3>
+                <p>Close the loop with severity context and presentation-ready exports that support action.</p>
+                <ul class="featured-product__list">
+                    <li>Risk-focused summaries</li>
+                    <li>Vulnerability context</li>
+                    <li>Outputs fit for management review</li>
+                </ul>
+            </article>
+        </div>
+    </section>
+
+    <section class="content-section storefront-section">
+        <div class="store-proof">
+            <div class="store-proof__intro">
+                <p class="eyebrow">Why this layout works</p>
+                <h2>Less synopsis. More storefront.</h2>
+                <p>
+                    The copy is shorter, the sections have clearer jobs, and the page now feels like a product
+                    someone wants to enter instead of a report someone has to read.
+                </p>
+            </div>
+            <div class="store-proof__grid">
+                <article>
+                    <span>Visual hierarchy</span>
+                    <p>The first screen behaves like a hero banner, not a project summary with too many destinations.</p>
+                </article>
+                <article>
+                    <span>Original voice</span>
+                    <p>Each section now speaks in product language so it no longer reads like synopsis text pasted into the UI.</p>
+                </article>
+                <article>
+                    <span>Reduced friction</span>
+                    <p>Only the important actions remain in focus: create an account or log in to continue.</p>
+                </article>
+                <article>
+                    <span>Commerce rhythm</span>
+                    <p>Featured collections, best-seller framing, and proof strips make the homepage feel more intentional.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="final-cta final-cta--store">
+        <p class="eyebrow">Open the workspace</p>
+        <h2>One polished entry point for the platform, without the copied-content feeling.</h2>
+        <div class="hero-actions hero-actions--center">
+            <a class="button-link button-link--solid" href="{{ url_for('signup') }}">Create account</a>
+            <a class="button-link" href="{{ url_for('login') }}">Login</a>
+        </div>
+    </section>
+</main>
+
+<footer class="homepage-footer">
+    <p>&copy; 2026 Surface Discovery Tool. All rights reserved.</p>
+</footer>
+{% endblock %}

@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Port Scanner</title>
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    background:radial-gradient(circle at top, #11315c, #020817 58%);
+    color:#fff;
+    padding:32px 20px;
+}
+
+body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    background:
+        radial-gradient(circle at 20% 20%, rgba(0,255,255,0.14), transparent 30%),
+        radial-gradient(circle at 80% 30%, rgba(59,130,246,0.18), transparent 28%);
+    z-index:-1;
+}
+
+.container{
+    max-width:900px;
+    margin:0 auto;
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.12);
+    border-radius:24px;
+    backdrop-filter:blur(16px);
+    box-shadow:0 24px 60px rgba(0,0,0,0.35);
+    padding:32px;
+}
+
+.topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:16px;
+    margin-bottom:24px;
+    flex-wrap:wrap;
+}
+
+.topbar a{
+    color:#8fd6ff;
+    text-decoration:none;
+}
+
+h1{
+    font-size:2rem;
+    margin-bottom:8px;
+}
+
+p{
+    color:rgba(255,255,255,0.72);
+}
+
+.scan-row{
+    display:grid;
+    grid-template-columns:1fr auto;
+    gap:12px;
+    margin:24px 0;
+}
+
+input{
+    width:100%;
+    padding:14px 16px;
+    border:none;
+    border-radius:14px;
+    background:rgba(255,255,255,0.08);
+    color:white;
+    outline:none;
+}
+
+button{
+    padding:14px 18px;
+    border:none;
+    border-radius:14px;
+    background:linear-gradient(45deg,#00d2ff,#2563eb);
+    color:white;
+    cursor:pointer;
+    font-weight:600;
+}
+
+button:hover{
+    box-shadow:0 0 18px rgba(0,210,255,0.5);
+}
+
+.panel-grid{
+    display:grid;
+    grid-template-columns:1.1fr 0.9fr;
+    gap:18px;
+}
+
+.panel{
+    background:rgba(0,0,0,0.28);
+    border:1px solid rgba(255,255,255,0.08);
+    border-radius:18px;
+    padding:20px;
+}
+
+.panel h2{
+    margin-bottom:14px;
+    color:#8fd6ff;
+}
+
+.status{
+    margin-bottom:14px;
+    color:#c6f6ff;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th, td{
+    text-align:left;
+    padding:10px 8px;
+    border-bottom:1px solid rgba(255,255,255,0.08);
+}
+
+.meta-card{
+    display:grid;
+    gap:12px;
+}
+
+.meta-item{
+    background:rgba(255,255,255,0.04);
+    border-radius:14px;
+    padding:14px;
+}
+
+.meta-item span{
+    display:block;
+    font-size:0.8rem;
+    color:rgba(255,255,255,0.65);
+    margin-bottom:6px;
+}
+
+.meta-item strong{
+    font-size:1.05rem;
+}
+
+.actions{
+    margin-top:18px;
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+}
+
+.actions a{
+    color:#8fd6ff;
+    text-decoration:none;
+}
+
+.details-list{
+    display:grid;
+    gap:16px;
+    margin-top:16px;
+}
+
+.detail-card{
+    position:relative;
+    background:linear-gradient(180deg, rgba(12,25,42,0.95), rgba(9,16,30,0.92));
+    border-radius:20px;
+    padding:18px;
+    border:1px solid rgba(143,214,255,0.14);
+    overflow:hidden;
+    box-shadow:0 16px 30px rgba(0,0,0,0.22);
+}
+
+.detail-card::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+        radial-gradient(circle at top right, rgba(0,210,255,0.12), transparent 32%),
+        linear-gradient(135deg, rgba(255,255,255,0.03), transparent 45%);
+    pointer-events:none;
+}
+
+.detail-card-header{
+    position:relative;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:12px;
+    margin-bottom:14px;
+}
+
+.detail-card-title strong{
+    display:block;
+    font-size:1.05rem;
+    color:#f4fbff;
+}
+
+.detail-card-title span{
+    display:block;
+    margin-top:6px;
+    font-size:0.85rem;
+    color:rgba(255,255,255,0.62);
+}
+
+.severity-pill{
+    padding:7px 12px;
+    border-radius:999px;
+    font-size:0.78rem;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+}
+
+.severity-pill.high{
+    background:rgba(239,68,68,0.18);
+    color:#fca5a5;
+}
+
+.severity-pill.medium{
+    background:rgba(234,179,8,0.16);
+    color:#fde68a;
+}
+
+.severity-pill.low{
+    background:rgba(34,197,94,0.16);
+    color:#86efac;
+}
+
+.detail-grid{
+    position:relative;
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:12px;
+}
+
+.detail-block{
+    background:rgba(255,255,255,0.04);
+    border:1px solid rgba(255,255,255,0.06);
+    border-radius:16px;
+    padding:14px;
+}
+
+.detail-block--wide{
+    grid-column:1 / -1;
+}
+
+.detail-label{
+    display:block;
+    font-size:0.74rem;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:#8fd6ff;
+    margin-bottom:8px;
+}
+
+.detail-block p{
+    margin-top:0;
+    color:rgba(255,255,255,0.82);
+    line-height:1.58;
+}
+
+.empty-state{
+    margin-top:16px;
+    padding:18px;
+    border-radius:16px;
+    background:rgba(255,255,255,0.04);
+    border:1px dashed rgba(255,255,255,0.12);
+    color:rgba(255,255,255,0.7);
+}
+
+@media (max-width: 720px){
+    .scan-row,
+    .panel-grid{
+        grid-template-columns:1fr;
+    }
+
+    button{
+        width:100%;
+    }
+
+    .detail-grid{
+        grid-template-columns:1fr;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div class="topbar">
+        <div>
+            <h1>Port Scanner</h1>
+            <p>Run a quick exposure check on common ports and save the results for the report..</p>
+        </div>
+        <a href="/dashboard">Back to Dashboard</a>
+    </div>
+
+    <div class="scan-row">
+        <input type="text" id="target" placeholder="Enter IP or domain like example.com">
+        <button onclick="scanPort()">Scan Ports</button>
+    </div>
+
+    <div class="panel-grid">
+        <div class="panel">
+            <h2>Port Results</h2>
+            <div class="status" id="status">Loading baseline exposure details...</div>
+            <table id="resultsTable" style="display:none;">
+                <thead>
+                    <tr>
+                        <th>Port</th>
+                        <th>Service</th>
+                    </tr>
+                </thead>
+                <tbody id="resultsBody"></tbody>
+            </table>
+            <div class="details-list" id="detailsList"></div>
+        </div>
+
+        <div class="panel">
+            <h2>Scan Summary</h2>
+            <div class="meta-card">
+                <div class="meta-item">
+                    <span>Target</span>
+                    <strong id="targetValue">N/A</strong>
+                </div>
+                <div class="meta-item">
+                    <span>Resolved IP</span>
+                    <strong id="ipValue">N/A</strong>
+                </div>
+                <div class="meta-item">
+                    <span>Risk Level</span>
+                    <strong id="riskValue">N/A</strong>
+                </div>
+            </div>
+            <div class="actions">
+                <a href="/result">Open result summary</a>
+                <a href="/reports">Open risk report</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, function(char) {
+        const map = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        };
+        return map[char];
+    });
+}
+
+async function scanPort(){
+    const target = document.getElementById("target").value.trim();
+
+    if (!target) {
+        document.getElementById("status").textContent = "Please enter an IP or domain.";
+        return;
+    }
+
+    document.getElementById("status").textContent = "Scanning common ports...";
+    document.getElementById("resultsTable").style.display = "none";
+    document.getElementById("resultsBody").innerHTML = "";
+    document.getElementById("detailsList").innerHTML = "";
+
+    try {
+        const response = await fetch("/scan/port", {
+            method:"POST",
+            headers:{
+                "Content-Type":"application/json"
+            },
+            body: JSON.stringify({target: target})
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+            throw new Error(data.error || "Port scan failed.");
+        }
+
+        renderPortData(data, `${data.result.length} open common ports detected.`);
+    } catch (error) {
+        document.getElementById("status").textContent = error.message;
+        document.getElementById("resultsTable").style.display = "none";
+        document.getElementById("detailsList").innerHTML = "";
+    }
+}
+
+function renderPortData(data, statusMessage) {
+    const resultsTable = document.getElementById("resultsTable");
+    const resultsBody = document.getElementById("resultsBody");
+    const detailsList = document.getElementById("detailsList");
+
+    document.getElementById("targetValue").textContent = data.target || "N/A";
+    document.getElementById("ipValue").textContent = data.resolved_ip || "N/A";
+    document.getElementById("riskValue").textContent = data.risk || "N/A";
+
+    if (!data.result || data.result.length === 0) {
+        document.getElementById("status").textContent = data.message || "No open ports found.";
+        resultsTable.style.display = "none";
+        detailsList.innerHTML = `<div class="empty-state">No common open ports were detected. This means either the services are filtered, or no exposed response is being received from the target.</div>`;
+        return;
+    }
+
+    document.getElementById("status").textContent = statusMessage;
+    resultsBody.innerHTML = data.result.map(item => `
+        <tr>
+            <td>${escapeHtml(item.port)}</td>
+            <td>${escapeHtml(item.service)}</td>
+        </tr>
+    `).join("");
+    detailsList.innerHTML = data.result.map(item => `
+            <div class="detail-card">
+                <div class="detail-card-header">
+                    <div class="detail-card-title">
+                        <strong>Port ${escapeHtml(item.port)} / ${escapeHtml(item.service)}</strong>
+                        <span>Exposed service analysis for this detected endpoint.</span>
+                    </div>
+                    <span class="severity-pill ${escapeHtml((item.severity || 'low').toLowerCase())}">${escapeHtml(item.severity)}</span>
+                </div>
+                <div class="detail-grid">
+                    <div class="detail-block">
+                        <span class="detail-label">Likely Vulnerability</span>
+                        <p>${escapeHtml(item.vulnerability)}</p>
+                    </div>
+                    <div class="detail-block">
+                        <span class="detail-label">Attack Surface</span>
+                        <p>Port ${escapeHtml(item.port)} Reconnaissance data was obtained from the internet therefore the likelihood of conducting reconnaissance and direct probing increases.</p>
+                    </div>
+                    <div class="detail-block detail-block--wide">
+                        <span class="detail-label">Possible Attack Scenario</span>
+                        <p>${escapeHtml(item.attack)}</p>
+                    </div>
+                    <div class="detail-block detail-block--wide">
+                        <span class="detail-label">Recommended Fix</span>
+                        <p>${escapeHtml(item.recommendation)}</p>
+                    </div>
+                </div>
+            </div>
+    `).join("");
+    resultsTable.style.display = "table";
+}
+
+const baselinePortScan = {{ baseline_port_scan|tojson }};
+renderPortData(baselinePortScan, `${baselinePortScan.result.length} open common ports detected in the current baseline.`);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}Contact Us | Surface Discovery Tool{% endblock %}
+{% block body_class %}landing-body{% endblock %}
+
+{% block page %}
+<style>
+.landing-body {
+    background: radial-gradient(circle at top, #0d203d, #050816 60%);
+    min-height: 100vh;
+}
+
+.contact-shell {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 32px 18px 48px;
+}
+
+.contact-nav,
+.contact-card,
+.contact-form {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 22px;
+    backdrop-filter: blur(14px);
+}
+
+.contact-nav {
+    padding: 18px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+
+.contact-nav a {
+    color: #d7f4ff;
+    text-decoration: none;
+    margin-right: 14px;
+}
+
+.contact-layout {
+    display: grid;
+    grid-template-columns: 0.95fr 1.05fr;
+    gap: 18px;
+}
+
+.contact-card,
+.contact-form {
+    padding: 28px;
+}
+
+.contact-card h1,
+.contact-form h2 {
+    margin-bottom: 14px;
+}
+
+.contact-card p,
+.contact-form p {
+    color: rgba(255,255,255,0.78);
+    line-height: 1.7;
+}
+
+.contact-list {
+    margin-top: 18px;
+    display: grid;
+    gap: 14px;
+}
+
+.contact-list div span {
+    display: block;
+    color: #8fd6ff;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+}
+
+.contact-form form {
+    margin-top: 16px;
+    display: grid;
+    gap: 12px;
+}
+
+.contact-form input,
+.contact-form textarea {
+    width: 100%;
+    padding: 13px 14px;
+    border: none;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.08);
+    color: white;
+    outline: none;
+}
+
+.contact-form textarea {
+    min-height: 140px;
+    resize: vertical;
+}
+
+.contact-form button {
+    padding: 14px 16px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(45deg, #00d2ff, #2563eb);
+    color: white;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+@media (max-width: 840px) {
+    .contact-layout {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<div class="contact-shell">
+    <div class="contact-nav">
+        <div>
+            <a href="{{ url_for('home') }}">Home</a>
+            <a href="{{ url_for('about_page') }}">About</a>
+            <a href="{{ url_for('contact_page') }}">Contact Us</a>
+        </div>
+        <div>
+            <a href="{{ url_for('login') }}">Login</a>
+            <a href="{{ url_for('signup') }}">Create account</a>
+        </div>
+    </div>
+
+    <div class="contact-layout">
+        <section class="contact-card">
+            <h1>Contact Us</h1>
+            <p>
+                If you need product support, bug assistance, or setup guidance, you can reach out quickly right here.
+            </p>
+            <div class="contact-list">
+                <div>
+                    <span>Email</span>
+                    <strong>support@surfacediscovery.local</strong>
+                </div>
+                <div>
+                    <span>Response Window</span>
+                    <strong>Within 24 hours</strong>
+                </div>
+                <div>
+                    <span>Best For</span>
+                    <strong>Dashboard help, scan issues, report guidance</strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="contact-form">
+            <h2>Send a Message</h2>
+            <p>This is a demo form, but the navigation and contact flow have been connected for ease of use.</p>
+            <form>
+                <input type="text" placeholder="Your name">
+                <input type="email" placeholder="Your email">
+                <textarea placeholder="Tell us what you need help with"></textarea>
+                <button type="button">Send Message</button>
+            </form>
+        </section>
+    </div>
+</div>
+{% endblock %}

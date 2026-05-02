@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <title>Cyber Discovery Login</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: "Orbitron", sans-serif;
+            background-color: #050a10;
+            background-image: url("https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=2070&auto=format&fit=crop");
+            background-size: cover;
+            background-position: center;
+            overflow: hidden;
+            position: relative;
+            color: #e6ffff;
+        }
+
+        body::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle, rgba(10, 25, 41, 0.7) 0%, rgba(5, 10, 16, 0.9) 100%);
+            z-index: 1;
+        }
+
+        body::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: rgba(0, 255, 255, 0.2);
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
+            animation: scan 4s linear infinite;
+            z-index: 2;
+        }
+
+        @keyframes scan {
+            0% { top: -5%; }
+            100% { top: 105%; }
+        }
+
+        .login-card {
+            position: relative;
+            z-index: 10;
+            width: min(420px, calc(100% - 32px));
+            padding: 40px;
+            background: rgba(13, 17, 23, 0.85);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            border-radius: 15px;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.8), inset 0 0 15px rgba(0, 255, 255, 0.1);
+            text-align: center;
+            animation: slideIn 1s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+        }
+
+        @keyframes slideIn {
+            0% { transform: translateY(50px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+
+        h2 {
+            color: #00ffff;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-bottom: 12px;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.7);
+        }
+
+        p {
+            color: rgba(230, 255, 255, 0.8);
+            margin-bottom: 24px;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 18px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid #005555;
+            border-radius: 5px;
+            color: #00ffff;
+            outline: none;
+            transition: 0.3s;
+            font-family: inherit;
+        }
+
+        .input-field:focus {
+            border-color: #00ffff;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.4);
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: transparent;
+            color: #00ffff;
+            border: 1px solid #00ffff;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: 0.4s;
+            font-family: inherit;
+        }
+
+        button:hover {
+            background: #00ffff;
+            color: #050a10;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.6);
+        }
+
+        .corner-glow {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: #00ffff;
+            filter: blur(80px);
+            opacity: 0.15;
+            z-index: 1;
+            animation: pulse 5s ease-in-out infinite alternate;
+        }
+
+        .login-help {
+            margin-top: 18px;
+            font-size: 0.78rem;
+            color: rgba(230, 255, 255, 0.66);
+        }
+
+        .login-help a {
+            color: #00ffff;
+            text-decoration: none;
+        }
+
+        .login-links {
+            margin-top: 14px;
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            font-size: 0.82rem;
+        }
+
+        .login-links a {
+            color: #7ffcff;
+            text-decoration: none;
+        }
+
+        .login-links a:hover {
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+
+        @keyframes pulse {
+            from { opacity: 0.1; transform: scale(1); }
+            to { opacity: 0.3; transform: scale(1.5); }
+        }
+    </style>
+</head>
+<body>
+    <div class="corner-glow" style="top: 0; left: 0;"></div>
+    <div class="corner-glow" style="bottom: 0; right: 0;"></div>
+
+    <div class="login-card">
+        <h2>System Login</h2>
+        <p>Use the demo credentials to enter the dashboard.</p>
+        <form method="POST" action="{{ url_for('login') }}">
+            <input
+                type="text"
+                name="username"
+                class="input-field"
+                placeholder="USER ID"
+                autocomplete="username"
+                required
+            >
+            <input
+                type="password"
+                name="password"
+                class="input-field"
+                placeholder="Password"
+                autocomplete="current-password"
+                required
+            >
+            <button type="submit">Login</button>
+        </form>
+        <div class="login-links">
+            <a href="{{ url_for('forgot_password') }}">Forgot Password?</a>
+            <a href="{{ url_for('home') }}">Back to home</a>
+        </div>
+        <div class="login-help">
+            Demo login: `admin` / `1234`
+        </div>
+    </div>
+</body>
+</html>

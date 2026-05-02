@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}About | Surface Discovery Tool{% endblock %}
+{% block body_class %}landing-body{% endblock %}
+
+{% block page %}
+<style>
+.landing-body {
+    background: radial-gradient(circle at top, #071a31, #050816 60%);
+    min-height: 100vh;
+}
+
+.info-shell {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 18px 48px;
+}
+
+.info-nav,
+.info-panel,
+.info-grid article {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 22px;
+    backdrop-filter: blur(14px);
+}
+
+.info-nav {
+    padding: 18px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+
+.info-nav a {
+    color: #d7f4ff;
+    text-decoration: none;
+    margin-right: 14px;
+}
+
+.info-panel {
+    padding: 30px;
+    margin-bottom: 22px;
+}
+
+.info-panel h1 {
+    font-size: 2.3rem;
+    margin-bottom: 14px;
+}
+
+.info-panel p,
+.info-grid article p {
+    color: rgba(255,255,255,0.78);
+    line-height: 1.7;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.info-grid article {
+    padding: 22px;
+}
+
+.info-grid span {
+    display: block;
+    color: #8fd6ff;
+    font-size: 0.85rem;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+@media (max-width: 840px) {
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<div class="info-shell">
+    <div class="info-nav">
+        <div>
+            <a href="{{ url_for('home') }}">Home</a>
+            <a href="{{ url_for('about_page') }}">About</a>
+            <a href="{{ url_for('contact_page') }}">Contact Us</a>
+        </div>
+        <div>
+            <a href="{{ url_for('login') }}">Login</a>
+            <a href="{{ url_for('signup') }}">Create account</a>
+        </div>
+    </div>
+
+    <section class="info-panel">
+        <h1>About Surface Discovery Tool</h1>
+        <p>
+            The Surface Discovery Tool is a focused workspace designed to discover, inspect, and report on the external attack surface. Its goal is to integrate domain discovery, service visibility, risk triage, and reporting into a single, unified workflow.
+        </p>
+    </section>
+
+    <section class="info-grid">
+        <article>
+            <span>What We Cover</span>
+            <p>They present domains, IP mappings, open ports, and exposure signals in a structured view.</p>
+        </article>
+        <article>
+            <span>How It Helps</span>
+            <p>Teams quickly understand which assets are reachable and which findings should be prioritized.</p>
+        </article>
+        <article>
+            <span>Why It Feels Simple</span>
+            <p>From the homepage to the dashboard, every step has been kept clean and direct to ensure easy navigation..</p>
+        </article>
+    </section>
+</div>
+{% endblock %}

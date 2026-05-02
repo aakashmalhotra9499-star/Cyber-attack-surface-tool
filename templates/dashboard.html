@@ -1,0 +1,494 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | {{ app_name }}{% endblock %}
+{% block body_class %}app-body dashboard-body{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+{% endblock %}
+
+{% block page %}
+<div class="dashboard-shell">
+    <aside class="dashboard-sidebar">
+        <a class="dashboard-brand" href="{{ url_for('dashboard') }}">
+            <span class="dashboard-brand__logo" aria-hidden="true">
+                <span></span>
+                <span></span>
+                <span></span>
+            </span>
+            <span class="dashboard-brand__copy">
+                <strong>Surface Discovery Tool</strong>
+                <small>Cybersecurity Workspace</small>
+            </span>
+        </a>
+
+        <div class="dashboard-sidebar__summary">
+            <span class="dashboard-sidebar__eyebrow">Threat Posture</span>
+            <strong>Monitoring internet-facing assets across discovery, exposure, and reporting.</strong>
+            <p>Use the dashboard to pivot from live scans to risk reviews without leaving the current session.</p>
+        </div>
+
+        <nav class="dashboard-sidebar__nav" aria-label="Primary">
+            <a class="is-active" data-nav="dashboard" href="{{ url_for('dashboard') }}">
+                <span class="nav-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M4 13.5L12 4l8 9.5" />
+                        <path d="M6.5 11.5V20h11V11.5" />
+                    </svg>
+                </span>
+                <span>
+                    <strong>Dashboard</strong>
+                    <small>Executive view</small>
+                </span>
+            </a>
+            <a data-nav="domain" href="{{ url_for('domain_scan_page') }}">
+                <span class="nav-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="12" r="8" />
+                        <path d="M4 12h16" />
+                        <path d="M12 4a14.2 14.2 0 0 1 0 16" />
+                        <path d="M12 4a14.2 14.2 0 0 0 0 16" />
+                    </svg>
+                </span>
+                <span>
+                    <strong>Domain Scan</strong>
+                    <small>Surface discovery</small>
+                </span>
+            </a>
+            <a data-nav="ip" href="{{ url_for('ip_mapping_page') }}">
+                <span class="nav-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M4 8.5h16" />
+                        <path d="M4 15.5h16" />
+                        <path d="M7 4v16" />
+                        <path d="M17 4v16" />
+                    </svg>
+                </span>
+                <span>
+                    <strong>IP Mapping</strong>
+                    <small>Network context</small>
+                </span>
+            </a>
+            <a data-nav="port" href="{{ url_for('port_scan_page') }}">
+                <span class="nav-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <rect x="4" y="6" width="16" height="12" rx="3" />
+                        <path d="M8 10h.01M12 10h.01M16 10h.01M8 14h8" />
+                    </svg>
+                </span>
+                <span>
+                    <strong>Port Scanner</strong>
+                    <small>Exposure checks</small>
+                </span>
+            </a>
+            <a data-nav="reports" href="{{ url_for('reports_page') }}">
+                <span class="nav-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M7 4h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" />
+                        <path d="M14 4v5h5" />
+                        <path d="M9 13h6M9 17h6" />
+                    </svg>
+                </span>
+                <span>
+                    <strong>Risk Reports</strong>
+                    <small>Export findings</small>
+                </span>
+            </a>
+        </nav>
+
+        <div class="dashboard-sidebar__foot">
+            <div class="sidebar-pulse">
+                <span class="dashboard-status__dot" aria-hidden="true"></span>
+                <span>Live Monitoring Enabled</span>
+            </div>
+            <p>Session is ready for domain, IP, port, vulnerability, and reporting workflows.</p>
+        </div>
+    </aside>
+    <main class="dashboard-main">
+        <header class="dashboard-topbar">
+            <div class="dashboard-topbar__intro">
+                <p class="dashboard-topbar__eyebrow">Security Operations Center</p>
+                <h1>Dashboard</h1>
+                <p>Welcome, {{ user }}. Track exposure, review findings, and launch scans from a premium control plane built on your existing Flask workflows.</p>
+            </div>
+
+            <div class="dashboard-topbar__meta">
+                <div class="dashboard-status">
+                    <span class="dashboard-status__dot" aria-hidden="true"></span>
+                    <div>
+                        <strong>Platform Online</strong>
+                        <span>Scan services healthy</span>
+                    </div>
+                </div>
+
+                <div class="dashboard-session">
+                    <div class="dashboard-session__identity">
+                        <span class="dashboard-session__avatar" aria-hidden="true">{{ (user or "U")[:1]|upper }}</span>
+                        <div class="dashboard-session__copy">
+                            <strong>{{ user }}</strong>
+                            <span>Secure session active</span>
+                        </div>
+                    </div>
+                    <button class="dashboard-logout" type="button" onclick="logout()">Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <section class="analytics-grid" aria-label="Analytics">
+            <a class="analytics-card" href="{{ url_for('asset_discovery_page') }}" aria-label="Open asset discovery details">
+                <div class="analytics-card__top">
+                    <span class="analytics-card__label">Total Assets</span>
+                    <span class="analytics-card__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <rect x="4" y="5" width="7" height="6" rx="2" />
+                            <rect x="13" y="5" width="7" height="6" rx="2" />
+                            <rect x="4" y="13" width="7" height="6" rx="2" />
+                            <rect x="13" y="13" width="7" height="6" rx="2" />
+                        </svg>
+                    </span>
+                </div>
+                <strong id="assetCount">{{ analytics.asset_count }}</strong>
+                <div class="analytics-card__footer">
+                    <span class="analytics-trend analytics-trend--up" id="assetTrend">{{ analytics.asset_trend }}</span>
+                    <p>Tracked domains, hosts, and public services currently under review.</p>
+                    <span class="analytics-card__cta">View details</span>
+                </div>
+            </a>
+            <a class="analytics-card" href="{{ url_for('port_scan_page') }}" aria-label="Open port scan details">
+                <div class="analytics-card__top">
+                    <span class="analytics-card__label">Open Ports</span>
+                    <span class="analytics-card__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <rect x="4" y="6" width="16" height="12" rx="3" />
+                            <path d="M8 10h.01M12 10h.01M16 10h.01M8 14h8" />
+                        </svg>
+                    </span>
+                </div>
+                <strong id="openPortsCount">{{ analytics.open_ports }}</strong>
+                <div class="analytics-card__footer">
+                    <span class="analytics-trend analytics-trend--neutral" id="openPortsTrend">{{ analytics.open_ports_trend }}</span>
+                    <p>Externally reachable services waiting for validation and hardening.</p>
+                    <span class="analytics-card__cta">View details</span>
+                </div>
+            </a>
+            <a class="analytics-card" href="{{ url_for('vulnerabilities_page') }}" aria-label="Open vulnerability details">
+                <div class="analytics-card__top">
+                    <span class="analytics-card__label">Vulnerabilities</span>
+                    <span class="analytics-card__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M12 3 4 7v5c0 5 3.4 7.9 8 9 4.6-1.1 8-4 8-9V7l-8-4Z" />
+                            <path d="M9.5 12.5 11 14l3.5-4" />
+                        </svg>
+                    </span>
+                </div>
+                <strong id="vulnerabilityCount">{{ analytics.vulnerability_count }}</strong>
+                <div class="analytics-card__footer">
+                    <span class="analytics-trend analytics-trend--down" id="vulnerabilityTrend">{{ analytics.vulnerability_trend }}</span>
+                    <p>Actionable findings generated from transport, service, and auth review.</p>
+                    <span class="analytics-card__cta">View details</span>
+                </div>
+            </a>
+            <a class="analytics-card analytics-card--accent" href="{{ url_for('reports_page') }}" aria-label="Open risk report details">
+                <div class="analytics-card__top">
+                    <span class="analytics-card__label">Risk Score</span>
+                    <span class="analytics-card__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M5 16a7 7 0 1 1 14 0" />
+                            <path d="M12 13l4-4" />
+                            <path d="M4 16h16" />
+                        </svg>
+                    </span>
+                </div>
+                <strong id="riskDisplay">{{ analytics.risk_display }}</strong>
+                <div class="analytics-card__footer">
+                    <span class="analytics-trend analytics-trend--alert" id="riskLabel">{{ analytics.risk_label }}</span>
+                    <p>Current posture reflects internet exposure and remediation urgency.</p>
+                    <span class="analytics-card__cta">View details</span>
+                </div>
+            </a>
+        </section>
+
+        <section class="dashboard-grid">
+            <section class="dashboard-panel dashboard-panel--table">
+                <div class="dashboard-panel__header">
+                    <div>
+                        <p class="dashboard-section__eyebrow">Asset Overview</p>
+                        <h2>Recent Assets</h2>
+                        <p class="dashboard-panel__subtext">Priority targets with their latest scan timing, risk classification, and quick action controls.</p>
+                    </div>
+                    <a class="dashboard-link" href="{{ url_for('asset_discovery_page') }}">Open Asset Discovery</a>
+                </div>
+
+                <div class="dashboard-table-wrap">
+                    <table class="dashboard-table">
+                        <thead>
+                            <tr>
+                                <th>Target</th>
+                                <th>Type</th>
+                                <th>Last Scan</th>
+                                <th>Risk Level</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentAssetsBody">
+                            {% if recent_assets %}
+                            {% for asset in recent_assets %}
+                            <tr>
+                                <td>
+                                    <div class="target-cell">
+                                        <strong>{{ asset.name }}</strong>
+                                        <span>{{ asset.subtitle }}</span>
+                                        <small>{{ asset.detail }} | Source: {{ asset.source }}</small>
+                                    </div>
+                                </td>
+                                <td>{{ asset.type }}</td>
+                                <td>{{ asset.last_scanned }}</td>
+                                <td><span class="risk-pill risk-pill--{{ asset.risk|lower }}"><span class="risk-dot"></span>{{ asset.risk }}</span></td>
+                                <td>
+                                    <div class="table-actions">
+                                        <a class="table-action" href="{{ asset.primary_action.href }}">{{ asset.primary_action.label }}</a>
+                                        <a class="table-action table-action--ghost" href="{{ asset.secondary_action.href }}">{{ asset.secondary_action.label }}</a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            {% else %}
+                            <tr>
+                                <td colspan="5">
+                                    <div class="target-cell">
+                                        <strong>No live monitoring data yet</strong>
+                                        <span>Run a domain, IP, port, vulnerability, auth, or alert scan to populate this dashboard.</span>
+                                        <small>Recent Assets will update automatically when fresh scan data is saved.</small>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <aside class="dashboard-panel dashboard-panel--story">
+                <div class="dashboard-panel__header">
+                    <div>
+                        <p class="dashboard-section__eyebrow">Workflow</p>
+                        <h2>Response Pipeline</h2>
+                    </div>
+                </div>
+
+                <div class="dashboard-story">
+                    <article>
+                        <span class="story-step">01</span>
+                        <strong>Discover Assets</strong>
+                        <p>Resolve domain, IP, and subdomain context before escalating to validation scans.</p>
+                    </article>
+                    <article>
+                        <span class="story-step">02</span>
+                        <strong>Validate Exposure</strong>
+                        <p>Run ports, vulnerabilities, and authentication analysis against priority targets.</p>
+                    </article>
+                    <article>
+                        <span class="story-step">03</span>
+                        <strong>Report Risk</strong>
+                        <p>Route confirmed findings into summaries and printable risk reports with one click.</p>
+                    </article>
+                </div>
+            </aside>
+        </section>
+
+        <section class="dashboard-panel">
+            <div class="dashboard-panel__header">
+                <div>
+                    <p class="dashboard-section__eyebrow">Modules</p>
+                    <h2>Security Modules</h2>
+                    <p class="dashboard-panel__subtext">Modern scan launch cards with faster recognition, subtle motion, and preserved Flask-integrated actions.</p>
+                </div>
+            </div>
+
+            <div class="module-grid">
+                <a class="module-card is-active" data-module="domain" href="{{ url_for('domain_scan_page') }}">
+                    <span class="module-card__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <circle cx="12" cy="12" r="8" />
+                            <path d="M4 12h16M12 4a14.2 14.2 0 0 1 0 16M12 4a14.2 14.2 0 0 0 0 16" />
+                        </svg>
+                    </span>
+                    <span class="module-card__label">Discovery</span>
+                    <strong>Domain Scan</strong>
+                    <p>Resolve domain intelligence, subdomains, and certificate posture.</p>
+                    <span class="module-card__cta">Open page</span>
+                </a>
+                <a class="module-card" data-module="ip" href="{{ url_for('ip_mapping_page') }}">
+                    <span class="module-card__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M4 8.5h16M4 15.5h16M7 4v16M17 4v16" />
+                        </svg>
+                    </span>
+                    <span class="module-card__label">Network</span>
+                    <strong>IP Mapping</strong>
+                    <p>Inspect hostnames, aliases, and public or private address context.</p>
+                    <span class="module-card__cta">Open page</span>
+                </a>
+                <a class="module-card" data-module="port" href="{{ url_for('port_scan_page') }}">
+                    <span class="module-card__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <rect x="4" y="6" width="16" height="12" rx="3" />
+                            <path d="M8 10h.01M12 10h.01M16 10h.01M8 14h8" />
+                        </svg>
+                    </span>
+                    <span class="module-card__label">Exposure</span>
+                    <strong>Port Scanner</strong>
+                    <p>Review internet-facing services and port-level severity breakdowns.</p>
+                    <span class="module-card__cta">Open page</span>
+                </a>
+                <a class="module-card" data-module="vulnerability" href="{{ url_for('vulnerabilities_page') }}">
+                    <span class="module-card__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M12 3 4 7v5c0 5 3.4 7.9 8 9 4.6-1.1 8-4 8-9V7l-8-4Z" />
+                            <path d="M12 8v4M12 16h.01" />
+                        </svg>
+                    </span>
+                    <span class="module-card__label">Risk</span>
+                    <strong>Vulnerability</strong>
+                    <p>Turn baseline signals into structured findings and next actions.</p>
+                    <span class="module-card__cta">Open page</span>
+                </a>
+                <a class="module-card" data-module="authentication" href="{{ url_for('authentication_review_page') }}">
+                    <span class="module-card__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <rect x="5" y="11" width="14" height="9" rx="2" />
+                            <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+                        </svg>
+                    </span>
+                    <span class="module-card__label">Identity</span>
+                    <strong>User Authentication</strong>
+                    <p>Assess exposed auth paths, trust posture, and admin access risk.</p>
+                    <span class="module-card__cta">Open page</span>
+                </a>
+                <a class="module-card" data-module="alerts" href="{{ url_for('alert_notification_page') }}">
+                    <span class="module-card__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M12 5a4 4 0 0 0-4 4v2.5c0 .7-.2 1.4-.7 2L6 15h12l-1.3-1.5c-.5-.6-.7-1.3-.7-2V9a4 4 0 0 0-4-4Z" />
+                            <path d="M10 18a2 2 0 0 0 4 0" />
+                        </svg>
+                    </span>
+                    <span class="module-card__label">Monitoring</span>
+                    <strong>Alert Notification</strong>
+                    <p>Identify monitoring gaps and response-readiness priorities.</p>
+                    <span class="module-card__cta">Open page</span>
+                </a>
+                <a class="module-card" data-module="report" href="{{ url_for('reports_page') }}">
+                    <span class="module-card__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M7 4h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" />
+                            <path d="M14 4v5h5M9 13h6M9 17h6" />
+                        </svg>
+                    </span>
+                    <span class="module-card__label">Reporting</span>
+                    <strong>Risk Report</strong>
+                    <p>Jump into the latest result summary and printable report workflow.</p>
+                    <span class="module-card__cta">Open page</span>
+                </a>
+            </div>
+        </section>
+    </main>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function logout() {
+    window.location.href = "/logout";
+}
+
+function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, function(char) {
+        const map = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        };
+        return map[char];
+    });
+}
+
+function renderRiskPill(risk) {
+    const level = (risk || "Low").toLowerCase();
+    return `<span class="risk-pill risk-pill--${escapeHtml(level)}"><span class="risk-dot"></span>${escapeHtml(risk || "Low")}</span>`;
+}
+
+function renderRecentAssets(assets) {
+    const body = document.getElementById("recentAssetsBody");
+    if (!assets || assets.length === 0) {
+        body.innerHTML = `
+            <tr>
+                <td colspan="5">
+                    <div class="target-cell">
+                        <strong>No live monitoring data yet</strong>
+                        <span>Run a domain, IP, port, vulnerability, auth, or alert scan to populate this dashboard.</span>
+                        <small>Recent Assets will update automatically when fresh scan data is saved.</small>
+                    </div>
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    body.innerHTML = assets.map(asset => `
+        <tr>
+            <td>
+                <div class="target-cell">
+                    <strong>${escapeHtml(asset.name)}</strong>
+                    <span>${escapeHtml(asset.subtitle)}</span>
+                    <small>${escapeHtml(asset.detail)} | Source: ${escapeHtml(asset.source || asset.last_scanned || "N/A")}</small>
+                </div>
+            </td>
+            <td>${escapeHtml(asset.type)}</td>
+            <td>${escapeHtml(asset.last_scanned)}</td>
+            <td>${renderRiskPill(asset.risk)}</td>
+            <td>
+                <div class="table-actions">
+                    <a class="table-action" href="${escapeHtml(asset.primary_action.href)}">${escapeHtml(asset.primary_action.label)}</a>
+                    <a class="table-action table-action--ghost" href="${escapeHtml(asset.secondary_action.href)}">${escapeHtml(asset.secondary_action.label)}</a>
+                </div>
+            </td>
+        </tr>
+    `).join("");
+}
+
+function applyDashboardData(data) {
+    const analytics = data.analytics || {};
+    document.getElementById("assetCount").textContent = analytics.asset_count ?? 0;
+    document.getElementById("assetTrend").textContent = analytics.asset_trend || "No live assets yet";
+    document.getElementById("openPortsCount").textContent = analytics.open_ports ?? 0;
+    document.getElementById("openPortsTrend").textContent = analytics.open_ports_trend || "Run a live port scan";
+    document.getElementById("vulnerabilityCount").textContent = analytics.vulnerability_count ?? 0;
+    document.getElementById("vulnerabilityTrend").textContent = analytics.vulnerability_trend || "No live findings yet";
+    document.getElementById("riskDisplay").textContent = analytics.risk_display || "0 / 100";
+    document.getElementById("riskLabel").textContent = analytics.risk_label || "Awaiting Scans";
+    renderRecentAssets(data.recent_assets || []);
+}
+
+async function refreshDashboardData() {
+    try {
+        const response = await fetch("/api/dashboard-data", {
+            headers: { "Accept": "application/json" },
+            cache: "no-store"
+        });
+        if (!response.ok) {
+            return;
+        }
+        const data = await response.json();
+        applyDashboardData(data);
+    } catch (error) {
+        console.error("Dashboard refresh failed", error);
+    }
+}
+
+refreshDashboardData();
+setInterval(refreshDashboardData, 10000);
+</script>
+{% endblock %}
+

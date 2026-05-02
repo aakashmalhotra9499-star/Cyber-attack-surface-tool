@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan Result</title>
+    <style>
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:'Segoe UI',sans-serif;
+        }
+
+        body{
+            min-height:100vh;
+            background:linear-gradient(160deg, #041225 0%, #0f172a 55%, #031a31 100%);
+            color:#f8fbff;
+            padding:28px 18px;
+        }
+
+        .shell{
+            max-width:1100px;
+            margin:0 auto;
+        }
+
+        .header,
+        .panel{
+            background:rgba(255,255,255,0.05);
+            border:1px solid rgba(255,255,255,0.1);
+            backdrop-filter:blur(16px);
+            border-radius:22px;
+            box-shadow:0 24px 60px rgba(0,0,0,0.28);
+        }
+
+        .header{
+            padding:28px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:16px;
+            flex-wrap:wrap;
+            margin-bottom:22px;
+        }
+
+        .header a{
+            color:#8fd6ff;
+            text-decoration:none;
+        }
+
+        h1{
+            font-size:2rem;
+            margin-bottom:8px;
+        }
+
+        p{
+            color:rgba(255,255,255,0.76);
+        }
+
+        .overview{
+            display:grid;
+            grid-template-columns:repeat(4, 1fr);
+            gap:16px;
+            margin-bottom:22px;
+        }
+
+        .stat{
+            background:rgba(0,0,0,0.24);
+            border-radius:18px;
+            padding:18px;
+        }
+
+        .stat span{
+            display:block;
+            font-size:0.82rem;
+            color:rgba(255,255,255,0.66);
+            margin-bottom:6px;
+        }
+
+        .stat strong{
+            font-size:1.1rem;
+        }
+
+        .layout{
+            display:grid;
+            grid-template-columns:1.1fr 0.9fr;
+            gap:18px;
+        }
+
+        .panel{
+            padding:24px;
+        }
+
+        .panel h2{
+            margin-bottom:14px;
+            color:#9addff;
+        }
+
+        .list{
+            display:grid;
+            gap:12px;
+        }
+
+        .card{
+            background:rgba(255,255,255,0.04);
+            border-radius:16px;
+            padding:16px;
+        }
+
+        ul{
+            padding-left:18px;
+        }
+
+        li{
+            margin:6px 0;
+        }
+
+        .risk{
+            display:inline-flex;
+            padding:6px 12px;
+            border-radius:999px;
+            font-weight:700;
+            background:rgba(251,191,36,0.16);
+            color:#fde68a;
+        }
+
+        @media (max-width: 860px){
+            .overview,
+            .layout{
+                grid-template-columns:1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="shell">
+        <div class="header">
+            <div>
+                <h1>Latest Scan Summary</h1>
+                <p>Quick overview of last collected domain ip mapping and port scan data</p>
+            </div>
+            <a href="/dashboard">Back to Dashboard</a>
+        </div>
+
+        <div class="overview">
+            <div class="stat">
+                <span>Target</span>
+                <strong>{{ domain }}</strong>
+            </div>
+            <div class="stat">
+                <span>IP Address</span>
+                <strong>{{ ip }}</strong>
+            </div>
+            <div class="stat">
+                <span>Open Ports</span>
+                <strong>{{ ports }}</strong>
+            </div>
+            <div class="stat">
+                <span>Risk Level</span>
+                <strong class="risk">{{ risk }}</strong>
+            </div>
+        </div>
+
+        <div class="layout">
+            <div class="panel">
+                <h2>Discovery Details</h2>
+                <div class="list">
+                    <div class="card">
+                        <strong>Domain Scan</strong>
+                        {% if domain_scan %}
+                        <ul>
+                            <li>Domain: {{ domain_scan.domain }}</li>
+                            <li>IP: {{ domain_scan.ip }}</li>
+                            <li>Subdomains Found: {{ domain_scan.subdomains|length }}</li>
+                            <li>Surface: {{ domain_scan.dns_profile.external_surface if domain_scan.dns_profile else 'Unknown' }}</li>
+                            <li>Checks: {{ domain_scan.scan_steps|join(' | ') if domain_scan.scan_steps else 'Basic resolution only' }}</li>
+                        </ul>
+                        <div style="margin-top:12px;">
+                            <strong>Certificate</strong>
+                            <ul>
+                                <li>Available: {{ 'Yes' if domain_scan.certificate and domain_scan.certificate.available else 'No' }}</li>
+                                <li>Subject: {{ domain_scan.certificate.subject if domain_scan.certificate else 'N/A' }}</li>
+                                <li>Issuer: {{ domain_scan.certificate.issuer if domain_scan.certificate else 'N/A' }}</li>
+                                <li>Valid From: {{ domain_scan.certificate.valid_from if domain_scan.certificate else 'N/A' }}</li>
+                                <li>Valid To: {{ domain_scan.certificate.valid_to if domain_scan.certificate else 'N/A' }}</li>
+                                <li>Status: {{ domain_scan.certificate_health.status if domain_scan.certificate_health else 'Unknown' }}</li>
+                            </ul>
+                        </div>
+                        <div style="margin-top:12px;">
+                            <strong>Observations</strong>
+                            <ul>
+                                {% for item in domain_scan.observations or [] %}
+                                <li>{{ item }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% else %}
+                        <p>No domain scan data available yet.</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="card">
+                        <strong>IP Mapping</strong>
+                        {% if ip_scan %}
+                        <ul>
+                            <li>Target: {{ ip_scan.target }}</li>
+                            <li>Resolved IP: {{ ip_scan.ip }}</li>
+                            <li>Hostname: {{ ip_scan.hostname }}</li>
+                            <li>Aliases: {{ ip_scan.aliases|join(', ') if ip_scan.aliases else 'None' }}</li>
+                            <li>Network Scope: {{ ip_scan.network_profile.scope if ip_scan.network_profile else 'Unknown' }}</li>
+                            <li>Address Type: {{ ip_scan.network_profile.version if ip_scan.network_profile else 'Unknown' }}</li>
+                        </ul>
+                        <div style="margin-top:12px;">
+                            <strong>Observations</strong>
+                            <ul>
+                                {% for item in ip_scan.observations or [] %}
+                                <li>{{ item }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% else %}
+                        <p>No IP mapping data available yet.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>Port Exposure</h2>
+                {% if port_scan and port_scan.result %}
+                <p><strong>Severity Mix:</strong> High {{ port_scan.summary.severity.high }}, Medium {{ port_scan.summary.severity.medium }}, Low {{ port_scan.summary.severity.low }}</p>
+                <ul>
+                    {% for item in port_scan.result %}
+                    <li>{{ item.port }} / {{ item.service }} / {{ item.severity }}</li>
+                    {% endfor %}
+                </ul>
+                <div style="margin-top:12px;">
+                    <strong>Recommendations</strong>
+                    <ul>
+                        {% for item in port_scan.recommendations or [] %}
+                        <li>{{ item }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% elif port_scan %}
+                <p>{{ port_scan.message }}</p>
+                {% else %}
+                <p>No port scan data available yet.</p>
+                {% endif %}
+
+                <div style="margin-top:18px;">
+                    <h2 style="font-size:1.1rem;">Vulnerability Review</h2>
+                    {% if vulnerability_scan %}
+                    <p><strong>Summary:</strong> {{ vulnerability_scan.summary }}</p>
+                    <p><strong>Risk:</strong> <span class="risk">{{ vulnerability_scan.risk }}</span></p>
+                    <ul>
+                        {% for item in vulnerability_scan.findings or [] %}
+                        <li>{{ item.id }} - {{ item.title }} ({{ item.severity }})</li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p>No vulnerability scan data available yet.</p>
+                    {% endif %}
+                </div>
+
+                <div style="margin-top:18px;">
+                    <h2 style="font-size:1.1rem;">Authentication Review</h2>
+                    {% if auth_scan %}
+                    <p><strong>Summary:</strong> {{ auth_scan.summary }}</p>
+                    <p><strong>Risk:</strong> <span class="risk">{{ auth_scan.risk }}</span></p>
+                    <ul>
+                        {% for item in auth_scan.findings or [] %}
+                        <li>{{ item.id }} - {{ item.title }} ({{ item.severity }})</li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p>No authentication review data available yet.</p>
+                    {% endif %}
+                </div>
+
+                <div style="margin-top:18px;">
+                    <h2 style="font-size:1.1rem;">Alert Notification Review</h2>
+                    {% if alert_scan %}
+                    <p><strong>Summary:</strong> {{ alert_scan.summary }}</p>
+                    <p><strong>Risk:</strong> <span class="risk">{{ alert_scan.risk }}</span></p>
+                    <p><strong>Coverage Score:</strong> {{ alert_scan.coverage_score }}/100</p>
+                    <ul>
+                        {% for item in alert_scan.findings or [] %}
+                        <li>{{ item.id }} - {{ item.title }} ({{ item.severity }})</li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p>No alert notification review data available yet.</p>
+                    {% endif %}
+                </div>
+
+                <div style="margin-top:18px;">
+                    <a href="/reports" style="color:#8fd6ff; text-decoration:none;">Open printable risk report</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

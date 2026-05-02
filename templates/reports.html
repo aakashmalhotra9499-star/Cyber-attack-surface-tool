@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Risk Report</title>
+    <style>
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:'Segoe UI',sans-serif;
+        }
+
+        body{
+            min-height:100vh;
+            background:linear-gradient(180deg, #081120, #0f172a);
+            color:#e8f1ff;
+            padding:24px 18px 42px;
+        }
+
+        .container{
+            max-width:1180px;
+            margin:0 auto;
+        }
+
+        .topbar,
+        .card{
+            background:rgba(255,255,255,0.05);
+            border:1px solid rgba(255,255,255,0.1);
+            border-radius:22px;
+            backdrop-filter:blur(14px);
+        }
+
+        .topbar{
+            padding:24px 28px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:16px;
+            flex-wrap:wrap;
+            margin-bottom:22px;
+        }
+
+        .topbar a{
+            color:#8fd6ff;
+            text-decoration:none;
+        }
+
+        .topbar button{
+            padding:12px 16px;
+            border:none;
+            border-radius:12px;
+            background:#2563eb;
+            color:white;
+            cursor:pointer;
+        }
+
+        .grid{
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:18px;
+            margin-bottom:18px;
+        }
+
+        .card{
+            padding:22px;
+        }
+
+        .stats{
+            display:grid;
+            gap:12px;
+        }
+
+        .stat{
+            background:rgba(255,255,255,0.04);
+            border-radius:14px;
+            padding:14px 16px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:12px;
+        }
+
+        .pill{
+            display:inline-flex;
+            align-items:center;
+            justify-content:center;
+            min-width:78px;
+            padding:8px 12px;
+            border-radius:999px;
+            font-weight:700;
+        }
+
+        .pill.high{
+            background:rgba(239,68,68,0.18);
+            color:#fca5a5;
+        }
+
+        .pill.medium{
+            background:rgba(234,179,8,0.16);
+            color:#fde68a;
+        }
+
+        .pill.low{
+            background:rgba(34,197,94,0.16);
+            color:#86efac;
+        }
+
+        .table-card{
+            padding:0;
+            overflow:hidden;
+        }
+
+        .table-wrap{
+            width:100%;
+            overflow-x:auto;
+        }
+
+        table{
+            width:100%;
+            border-collapse:collapse;
+            table-layout:fixed;
+        }
+
+        th, td{
+            text-align:left;
+            padding:16px;
+            border-bottom:1px solid rgba(255,255,255,0.08);
+            vertical-align:top;
+            word-break:break-word;
+            overflow-wrap:anywhere;
+        }
+
+        thead{
+            background:rgba(255,255,255,0.05);
+        }
+
+        .empty{
+            padding:28px;
+            color:rgba(255,255,255,0.72);
+        }
+
+        h1{
+            font-size:2rem;
+            margin-bottom:8px;
+        }
+
+        h2{
+            margin-bottom:16px;
+            color:#9addff;
+        }
+
+        p{
+            color:rgba(255,255,255,0.74);
+        }
+
+        .meta{
+            margin-top:10px;
+            display:grid;
+            gap:10px;
+        }
+
+        .meta strong{
+            color:white;
+        }
+
+        .section-stack{
+            display:grid;
+            gap:18px;
+            margin-top:18px;
+        }
+
+        .detail-grid{
+            display:grid;
+            grid-template-columns:repeat(2, minmax(0, 1fr));
+            gap:18px;
+        }
+
+        .detail-block{
+            background:rgba(255,255,255,0.04);
+            border-radius:16px;
+            padding:18px;
+        }
+
+        .detail-block ul{
+            padding-left:18px;
+            margin-top:10px;
+        }
+
+        .detail-block li{
+            margin:6px 0;
+            color:rgba(255,255,255,0.78);
+        }
+
+        .print-only{
+            display:none;
+        }
+
+        .chart-shell{
+            display:grid;
+            gap:14px;
+            align-items:center;
+        }
+
+        .chart-meta{
+            display:flex;
+            gap:10px;
+            flex-wrap:wrap;
+        }
+
+        .chart-chip{
+            display:inline-flex;
+            align-items:center;
+            gap:8px;
+            padding:8px 12px;
+            border-radius:999px;
+            background:rgba(255,255,255,0.05);
+            color:rgba(255,255,255,0.82);
+            font-size:0.92rem;
+        }
+
+        .chart-chip::before{
+            content:"";
+            width:10px;
+            height:10px;
+            border-radius:999px;
+            background:var(--chip-color, #8fd6ff);
+            flex:none;
+        }
+
+        .chart-empty{
+            color:rgba(255,255,255,0.62);
+            font-size:0.95rem;
+        }
+
+        @media (max-width: 900px){
+            .grid{
+                grid-template-columns:1fr;
+            }
+
+            .detail-grid{
+                grid-template-columns:1fr;
+            }
+        }
+
+        @media print {
+            @page{
+                size:A4 portrait;
+                margin:12mm;
+            }
+
+            html,
+            body{
+                background:white;
+                color:black;
+                min-height:auto;
+                padding:0;
+                font-size:11px;
+            }
+
+            .topbar button,
+            .topbar a{
+                display:none;
+            }
+
+            .topbar,
+            .card{
+                background:white;
+                border:1px solid #ddd;
+                box-shadow:none;
+                backdrop-filter:none;
+            }
+
+            p, th, td{
+                color:black;
+            }
+
+            .container{
+                max-width:none;
+                width:100%;
+            }
+
+            .topbar{
+                padding:16px 18px;
+                margin-bottom:12px;
+                break-inside:avoid;
+            }
+
+            .grid,
+            .detail-grid{
+                grid-template-columns:1fr;
+                gap:12px;
+                margin-bottom:12px;
+            }
+
+            .section-stack{
+                gap:12px;
+                margin-top:12px;
+            }
+
+            .card,
+            .detail-block,
+            .stat{
+                break-inside:avoid;
+                page-break-inside:avoid;
+            }
+
+            .card{
+                border-radius:12px;
+                margin-bottom:0;
+            }
+
+            .table-card{
+                overflow:visible;
+            }
+
+            .table-wrap{
+                overflow:visible;
+            }
+
+            table{
+                width:100%;
+                table-layout:fixed;
+                font-size:9.5px;
+            }
+
+            th,
+            td{
+                padding:8px 6px;
+            }
+
+            thead{
+                display:table-header-group;
+            }
+
+            tr,
+            img,
+            canvas{
+                break-inside:avoid;
+                page-break-inside:avoid;
+            }
+
+            canvas{
+                max-width:100% !important;
+                height:auto !important;
+            }
+
+            .pill{
+                min-width:auto;
+                padding:4px 8px;
+                border:1px solid #bbb;
+            }
+
+            .pill.high,
+            .pill.medium,
+            .pill.low{
+                background:white;
+                color:black;
+            }
+
+            .print-only{
+                display:block;
+                color:#444;
+                margin-top:8px;
+            }
+
+            .chart-chip{
+                background:white;
+                color:black;
+                border:1px solid #ccc;
+            }
+
+            .chart-empty{
+                color:#444;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="topbar">
+            <div>
+                <h1>Risk Report</h1>
+                <p>Exposure Summary and Printable Findings Based on Latest Scans.</p>
+                <div class="meta">
+                    <div><strong>Target Asset:</strong> {{ report.target_asset }}</div>
+                    <div><strong>Overall Risk:</strong> {{ report.risk }}</div>
+                </div>
+            </div>
+            <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                <button onclick="window.print()">Export PDF</button>
+                <a href="/dashboard">Back to Dashboard</a>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h2>Threat Distribution</h2>
+                <div class="chart-shell">
+                    <div style="height:280px;">
+                        <canvas id="threatChart"></canvas>
+                    </div>
+                    <div class="chart-meta" aria-label="Threat distribution legend">
+                        <span class="chart-chip" style="--chip-color:#ef4444;">High: {{ report.summary.high }}</span>
+                        <span class="chart-chip" style="--chip-color:#eab308;">Medium: {{ report.summary.medium }}</span>
+                        <span class="chart-chip" style="--chip-color:#22c55e;">Low: {{ report.summary.low }}</span>
+                    </div>
+                    <p class="chart-empty" id="threatChartEmpty" hidden>No findings available yet for threat distribution.</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Summary Statistics</h2>
+                <div class="stats">
+                    <div class="stat">
+                        <span>Total Ports Scanned</span>
+                        <strong>{{ report.summary.total_ports_scanned }}</strong>
+                    </div>
+                    <div class="stat">
+                        <span>Open Ports</span>
+                        <strong>{{ report.summary.open_ports }}</strong>
+                    </div>
+                    <div class="stat">
+                        <span>High Risks</span>
+                        <span class="pill high">{{ report.summary.high }}</span>
+                    </div>
+                    <div class="stat">
+                        <span>Medium Risks</span>
+                        <span class="pill medium">{{ report.summary.medium }}</span>
+                    </div>
+                    <div class="stat">
+                        <span>Low Risks</span>
+                        <span class="pill low">{{ report.summary.low }}</span>
+                    </div>
+                    <div class="stat">
+                        <span>Closed / Non-Responsive Ports</span>
+                        <strong>{{ report.summary.closed_ports }}</strong>
+                    </div>
+                    <div class="stat">
+                        <span>Vulnerability Findings</span>
+                        <strong>{{ report.summary.vulnerability_findings }}</strong>
+                    </div>
+                    <div class="stat">
+                        <span>Authentication Findings</span>
+                        <strong>{{ report.summary.auth_findings }}</strong>
+                    </div>
+                    <div class="stat">
+                        <span>Alert Findings</span>
+                        <strong>{{ report.summary.alert_findings }}</strong>
+                    </div>
+                    <div class="stat">
+                        <span>Subdomains Found</span>
+                        <strong>{{ report.summary.subdomains_found }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h2>Priority Actions</h2>
+                {% if report.top_recommendations %}
+                <ul>
+                    {% for item in report.top_recommendations %}
+                    <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p>No remediation guidance generated yet.</p>
+                {% endif %}
+            </div>
+
+            <div class="card">
+                <h2>Module Highlights</h2>
+                <div class="meta">
+                    <div><strong>Domain Risk:</strong> {{ report.domain_scan.risk if report.domain_scan else 'N/A' }}</div>
+                    <div><strong>IP Mapping Risk:</strong> {{ report.ip_scan.risk if report.ip_scan else 'N/A' }}</div>
+                    <div><strong>Port Exposure Risk:</strong> {{ report.port_scan.risk if report.port_scan else 'N/A' }}</div>
+                    <div><strong>Vulnerability Risk:</strong> {{ report.vulnerability_scan.risk if report.vulnerability_scan else 'N/A' }}</div>
+                    <div><strong>Authentication Risk:</strong> {{ report.auth_scan.risk if report.auth_scan else 'N/A' }}</div>
+                    <div><strong>Alert Notification Risk:</strong> {{ report.alert_scan.risk if report.alert_scan else 'N/A' }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card table-card">
+            <div style="padding:22px 22px 0;">
+                <h2>Detailed Findings</h2>
+            </div>
+
+            {% if report.findings %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width:8%;">ID</th>
+                            <th style="width:12%;">Service</th>
+                            <th style="width:10%;">Severity</th>
+                            <th style="width:24%;">Evidence</th>
+                            <th style="width:22%;">Possible Attack</th>
+                            <th style="width:24%;">Recommendation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in report.findings %}
+                        <tr>
+                            <td>{{ item.id }}</td>
+                            <td>{{ item.service }}</td>
+                            <td>{{ item.severity }}</td>
+                            <td>{{ item.vulnerability }}</td>
+                            <td>{{ item.attack }}</td>
+                            <td>{{ item.recommendation }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <p class="print-only">If your browser still trims columns, keep paper size on A4 and set print scale to Default or Fit to page.</p>
+            {% else %}
+            <div class="empty">No findings have been collected yet. Run one or more scans from the dashboard, then refresh this report.</div>
+            {% endif %}
+        </div>
+
+        <div class="section-stack">
+            {% if report.domain_scan %}
+            <div class="card">
+                <h2>Domain Discovery Details</h2>
+                <div class="detail-grid">
+                    <div class="detail-block">
+                        <div><strong>Domain:</strong> {{ report.domain_scan.domain }}</div>
+                        <div><strong>Resolved IP:</strong> {{ report.domain_scan.ip }}</div>
+                        <div><strong>Risk:</strong> {{ report.domain_scan.risk }}</div>
+                        <div><strong>Subdomains:</strong> {{ report.domain_scan.subdomains|length }}</div>
+                        <ul>
+                            {% for item in report.domain_scan.observations or [] %}
+                            <li>{{ item }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    <div class="detail-block">
+                        <div><strong>TLS Status:</strong> {{ report.domain_scan.certificate_health.status if report.domain_scan.certificate_health else 'Unknown' }}</div>
+                        <div><strong>Issuer:</strong> {{ report.domain_scan.certificate.issuer if report.domain_scan.certificate else 'N/A' }}</div>
+                        <div><strong>Valid To:</strong> {{ report.domain_scan.certificate.valid_to if report.domain_scan.certificate else 'N/A' }}</div>
+                        <ul>
+                            {% for item in report.domain_scan.recommendations or [] %}
+                            <li>{{ item }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if report.ip_scan %}
+            <div class="card">
+                <h2>IP Mapping Details</h2>
+                <div class="detail-grid">
+                    <div class="detail-block">
+                        <div><strong>Target:</strong> {{ report.ip_scan.target }}</div>
+                        <div><strong>Resolved IP:</strong> {{ report.ip_scan.ip }}</div>
+                        <div><strong>Hostname:</strong> {{ report.ip_scan.hostname }}</div>
+                        <div><strong>Risk:</strong> {{ report.ip_scan.risk }}</div>
+                    </div>
+                    <div class="detail-block">
+                        <div><strong>Network Scope:</strong> {{ report.ip_scan.network_profile.scope if report.ip_scan.network_profile else 'Unknown' }}</div>
+                        <div><strong>Address Type:</strong> {{ report.ip_scan.network_profile.version if report.ip_scan.network_profile else 'Unknown' }}</div>
+                        <ul>
+                            {% for item in report.ip_scan.observations or [] %}
+                            <li>{{ item }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if report.port_scan %}
+            <div class="card">
+                <h2>Port Exposure Details</h2>
+                <div class="detail-grid">
+                    <div class="detail-block">
+                        <div><strong>Target:</strong> {{ report.port_scan.target }}</div>
+                        <div><strong>Resolved IP:</strong> {{ report.port_scan.resolved_ip }}</div>
+                        <div><strong>Risk:</strong> {{ report.port_scan.risk }}</div>
+                        <div><strong>Open Ports:</strong> {{ report.port_scan.result|length }}</div>
+                    </div>
+                    <div class="detail-block">
+                        <ul>
+                            {% if report.port_scan.result %}
+                                {% for item in report.port_scan.result %}
+                                <li>{{ item.port }} / {{ item.service }} / {{ item.severity }}</li>
+                                {% endfor %}
+                            {% else %}
+                                <li>{{ report.port_scan.message or 'No open common ports detected.' }}</li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if report.vulnerability_scan %}
+            <div class="card">
+                <h2>Vulnerability Review Details</h2>
+                <p>{{ report.vulnerability_scan.summary }}</p>
+                <div class="detail-grid" style="margin-top:16px;">
+                    <div class="detail-block">
+                        <div><strong>Risk:</strong> {{ report.vulnerability_scan.risk }}</div>
+                        <div><strong>Open Port Count:</strong> {{ report.vulnerability_scan.open_port_count }}</div>
+                    </div>
+                    <div class="detail-block">
+                        <ul>
+                            {% for item in report.vulnerability_scan.next_actions or [] %}
+                            <li>{{ item }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if report.auth_scan %}
+            <div class="card">
+                <h2>Authentication Review Details</h2>
+                <p>{{ report.auth_scan.summary }}</p>
+                <div class="detail-grid" style="margin-top:16px;">
+                    <div class="detail-block">
+                        <div><strong>Risk:</strong> {{ report.auth_scan.risk }}</div>
+                        <div><strong>SSH Exposed:</strong> {{ 'Yes' if report.auth_scan.auth_signals and report.auth_scan.auth_signals.ssh_exposed else 'No' }}</div>
+                        <div><strong>FTP Exposed:</strong> {{ 'Yes' if report.auth_scan.auth_signals and report.auth_scan.auth_signals.ftp_exposed else 'No' }}</div>
+                    </div>
+                    <div class="detail-block">
+                        <ul>
+                            {% for item in report.auth_scan.next_actions or [] %}
+                            <li>{{ item }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if report.alert_scan %}
+            <div class="card">
+                <h2>Alert Readiness Details</h2>
+                <p>{{ report.alert_scan.summary }}</p>
+                <div class="detail-grid" style="margin-top:16px;">
+                    <div class="detail-block">
+                        <div><strong>Risk:</strong> {{ report.alert_scan.risk }}</div>
+                        <div><strong>Coverage Score:</strong> {{ report.alert_scan.coverage_score }}/100</div>
+                        <div><strong>Subdomains Seen:</strong> {{ report.alert_scan.observability_signals.subdomains_seen if report.alert_scan.observability_signals else 0 }}</div>
+                    </div>
+                    <div class="detail-block">
+                        <ul>
+                            {% for item in report.alert_scan.next_actions or [] %}
+                            <li>{{ item }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const canvas = document.getElementById("threatChart");
+            const emptyState = document.getElementById("threatChartEmpty");
+            if (!canvas) {
+                return;
+            }
+
+            const data = [
+                { label: "High", value: Number("{{ report.summary.high|default(0) }}"), color: "#ef4444" },
+                { label: "Medium", value: Number("{{ report.summary.medium|default(0) }}"), color: "#eab308" },
+                { label: "Low", value: Number("{{ report.summary.low|default(0) }}"), color: "#22c55e" }
+            ];
+
+            const drawChart = function () {
+                const ctx = canvas.getContext("2d");
+                const total = data.reduce((sum, item) => sum + item.value, 0);
+                const ratio = window.devicePixelRatio || 1;
+                const rect = canvas.getBoundingClientRect();
+                const width = Math.max(Math.floor(rect.width), 240);
+                const height = Math.max(Math.floor(rect.height), 240);
+
+                canvas.width = width * ratio;
+                canvas.height = height * ratio;
+                ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+                ctx.clearRect(0, 0, width, height);
+
+                if (!total) {
+                    if (emptyState) {
+                        emptyState.hidden = false;
+                    }
+                    ctx.fillStyle = "rgba(143, 214, 255, 0.18)";
+                    ctx.beginPath();
+                    ctx.arc(width / 2, height / 2, Math.min(width, height) * 0.28, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = getComputedStyle(document.body).color;
+                    ctx.font = "600 16px Segoe UI, sans-serif";
+                    ctx.textAlign = "center";
+                    ctx.fillText("No data", width / 2, height / 2 + 6);
+                    return;
+                }
+
+                if (emptyState) {
+                    emptyState.hidden = true;
+                }
+
+                const cx = width / 2;
+                const cy = height / 2;
+                const radius = Math.min(width, height) * 0.34;
+                const innerRadius = radius * 0.58;
+                let startAngle = -Math.PI / 2;
+
+                data.forEach(function (item) {
+                    if (!item.value) {
+                        return;
+                    }
+
+                    const slice = (item.value / total) * Math.PI * 2;
+                    const endAngle = startAngle + slice;
+
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.arc(cx, cy, radius, startAngle, endAngle);
+                    ctx.closePath();
+                    ctx.fillStyle = item.color;
+                    ctx.fill();
+
+                    startAngle = endAngle;
+                });
+
+                ctx.globalCompositeOperation = "destination-out";
+                ctx.beginPath();
+                ctx.arc(cx, cy, innerRadius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.globalCompositeOperation = "source-over";
+
+                ctx.fillStyle = getComputedStyle(document.body).color;
+                ctx.textAlign = "center";
+                ctx.font = "700 28px Segoe UI, sans-serif";
+                ctx.fillText(String(total), cx, cy - 2);
+                ctx.font = "600 12px Segoe UI, sans-serif";
+                ctx.fillText("Findings", cx, cy + 20);
+            };
+
+            window.addEventListener("load", drawChart);
+            window.addEventListener("resize", drawChart);
+            window.addEventListener("beforeprint", drawChart);
+            setTimeout(drawChart, 0);
+        }());
+    </script>
+</body>
+</html>
